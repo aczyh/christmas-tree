@@ -29,6 +29,14 @@ button.secondary{background:linear-gradient(135deg,#087d65,#075044);border-color
 .hint{font-size:11px;color:#a7d6c9;margin-top:12px}
 #toast{position:fixed;z-index:10;left:50%;top:45%;transform:translate(-50%,-50%) scale(.8);background:#fff1d9;color:#9c2347;padding:18px 24px;border-radius:18px;font-weight:800;font-size:19px;box-shadow:0 0 50px #ffcf76aa;opacity:0;pointer-events:none;transition:.3s;max-width:85%;white-space:normal}
 #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#wishModal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:#020b18b8;backdrop-filter:blur(7px)}
+#wishModal.show{display:flex;animation:fadeIn .25s ease-out}
+.wish-card{width:min(100%,360px);padding:30px 22px 24px;border:1px solid #ffe7a3aa;border-radius:26px;background:radial-gradient(ellipse at top,#285b53,#102b36 68%,#0a1b2a);box-shadow:0 0 45px #ffcf7666;text-align:center;animation:popIn .35s cubic-bezier(.2,.8,.2,1)}
+.wish-icon{font-size:48px;margin-bottom:12px;filter:drop-shadow(0 0 14px #ffd978)}
+.wish-text{font-size:clamp(21px,6vw,27px);line-height:1.65;font-weight:800;letter-spacing:1px;color:#ffe7a3;text-shadow:0 0 16px #ffb84d88}
+.wish-close{margin-top:22px;min-width:120px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes glow{to{text-shadow:0 0 20px #ffdf83,0 0 48px #ff4778}}
 @keyframes twinkle{to{transform:scale(1.25) rotate(12deg);filter:brightness(1.5) drop-shadow(0 0 12px #fff)}}
 @keyframes sway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
@@ -39,7 +47,9 @@ button.secondary{background:linear-gradient(135deg,#087d65,#075044);border-color
 <body>
 <canvas id="stars"></canvas><canvas id="snow"></canvas>
 <main class="wrap">
-  <h1>圣诞快乐</h1><div class="sub">MERRY CHRISTMAS · 2026</div>
+  <div class="sub">To, zjy</div>
+  <h1>圣诞快乐</h1>
+  <div class="sub">MERRY CHRISTMAS · 2026</div>
   <div class="scene" aria-label="闪闪发光的圣诞树">
     <div class="star">★</div>
     <canvas class="tree-art" id="treeArt"></canvas>
@@ -54,6 +64,13 @@ button.secondary{background:linear-gradient(135deg,#087d65,#075044);border-color
   <div class="hint">点一点树下的礼物，会有惊喜哦</div>
 </main>
 <div id="toast">🎄 愿所有美好如期而至！</div>
+<div id="wishModal" role="dialog" aria-modal="true" aria-label="圣诞祝福" onclick="if(event.target===this)closeWish()">
+  <div class="wish-card">
+    <div class="wish-icon">🎄💖🎁</div>
+    <div class="wish-text">周静怡圣诞快乐呀!<br>天天开心<br>永远爱你</div>
+    <button class="wish-close" onclick="closeWish()">收下祝福 💗</button>
+  </div>
+</div>
 <script>
 const starCanvas=document.getElementById('stars'), snowCanvas=document.getElementById('snow');
 const sctx=starCanvas.getContext('2d'), ctx=snowCanvas.getContext('2d');
@@ -118,7 +135,9 @@ function crystal(x,y,r,rot,alpha){
 function draw(){sctx.clearRect(0,0,W,H);stars.forEach(p=>{p.a+=p.v;if(p.a>1)p.v=-Math.abs(p.v);if(p.a<.15)p.v=Math.abs(p.v);sctx.fillStyle=`rgba(255,239,190,${p.a})`;sctx.beginPath();sctx.arc(p.x,p.y,p.r,0,Math.PI*2);sctx.fill()});ctx.clearRect(0,0,W,H);flakes.forEach(f=>{f.y+=f.vy;f.x+=f.vx+Math.sin(f.y/35)*.35;f.rot+=f.spin;if(f.y>H+8){f.y=-8;f.x=Math.random()*W}crystal(f.x,f.y,f.r,f.rot,f.a)});requestAnimationFrame(draw)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
 function gift(){toast(['🎁 你就是今年最棒的圣诞礼物！','💗 好运正在打包，马上送达！','🌟 愿你平安喜乐，万事胜意！'][Math.floor(Math.random()*3)])}
-function wish(){document.getElementById('message').textContent='🎅 祝你被爱包围，快乐不止圣诞！';toast('✨ 圣诞祝福已送达！')}
+function wish(){document.getElementById('wishModal').classList.add('show')}
+function closeWish(){document.getElementById('wishModal').classList.remove('show')}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeWish()})
 function moreSnow(){makeSnow(100);toast('❄️ 暴风雪模式开启！')}
 addEventListener('resize',resize);resize();draw();
 </script>
